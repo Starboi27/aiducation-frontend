@@ -14,14 +14,15 @@
  * Types:
  *   User = { id, name, email, role, level, totalExp, streak, ... }
  */
+import { apiBaseUrl, mockEnabled } from './config';
 import { apiClient } from "./apiClient";
 
 // ── Configuration ──────────────────────────────────────────────────────────────
 export const AUTH_CONFIG = {
-  baseUrl: process.env.REACT_APP_API_URL ?? "http://bbasung.iptime.org:8080",
+  baseUrl: apiBaseUrl,
 
   // Mock 전환: true → Mock 데이터 사용 / false → 실제 백엔드 호출
-  useMock: false,
+  useMock: mockEnabled,
 
   // 비밀번호 재설정 2·3단계(verify/complete)는 spec에 없는 엔드포인트 → Mock 고정
   useMockReset: true,
@@ -155,7 +156,7 @@ async function mockGetMe(token) {
     throw new Error("유효하지 않은 토큰입니다.");
   }
 
-  const userId = token.split("_")[2];
+  const userId = token.slice("mock_token_".length, token.lastIndexOf("_"));
   const user = MOCK_USERS.find((u) => u.id === userId);
   if (!user) throw new Error("유저를 찾을 수 없습니다.");
 
@@ -385,22 +386,16 @@ export const authService = {
     return AUTH_CONFIG.useMock ? mockMailCheck(email) : realMailCheck(email);
   },
 
-  /**
-   * 소셜 로그인 (카카오 등)
-   * - Real 모드: 백엔드 OAuth 엔드포인트로 브라우저 리다이렉트 (반환값 없음)
-   * - Mock 모드: 즉시 { token, user } 반환
-   */
+  /** 데모 계정으로 로그인 */
+  demoLogin() {
+    if (!AUTH_CONFIG.useMock) throw new Error('데모 모드가 꺼져 있습니다.');
+    const { email, password } = MOCK_USERS[0];
+    return mockLogin(email, password);
+  },
+
+  /** 백엔드 OAuth 엔드포인트로 이동 */
   socialLogin(provider) {
-    if (AUTH_CONFIG.useMock) {
-      // Mock: 첫 번째 Mock 유저로 즉시 로그인
-      return sleep(AUTH_CONFIG.mockDelayMs).then(() => {
-        const user = MOCK_USERS[0];
-        const { password: _, ...safeUser } = user;
-        return { token: `mock_token_${user.id}_${Date.now()}`, user: safeUser };
-      });
-    }
     realSocialLogin(provider);
-    // Real: 페이지가 이동하므로 반환값 없음
   },
 
   /** 로그아웃 — 서버 토큰 무효화 (Mock 모드에서는 건너뜀) */

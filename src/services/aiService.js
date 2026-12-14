@@ -13,15 +13,16 @@
  *   Question = { id, topic, difficulty, question, options: string[],
  *                correctIndex: number, explanation: string }
  */
+import { apiBaseUrl, mockEnabled } from './config';
 import { apiClient } from './apiClient';
 
 // ── Configuration ──────────────────────────────────────────────────────────────
 export const AI_CONFIG = {
   // Spring Boot가 AI 서버(8000)를 내부적으로 프록시 → 프론트엔드는 8080만 사용
-  baseUrl: process.env.REACT_APP_API_URL ?? 'http://localhost:8080',
+  baseUrl: apiBaseUrl,
 
   // Mock 전환: true → Mock 데이터 / false → 실제 백엔드 호출
-  useMock: false,
+  useMock: mockEnabled,
 
   mockDelayMs: 900,    // 각 분석 단계 딜레이 (UX용)
   defaultQuizCount: 5, // 토픽당 기본 문제 수

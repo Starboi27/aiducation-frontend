@@ -23,10 +23,11 @@
  *   GET    /api/v1/admin/stats/report                → Report
  *   GET    /api/v1/admin/stats/accuracy              → QuizAccuracy
  */
+import { mockEnabled } from './config';
 import { apiClient } from './apiClient';
 
 export const ADMIN_CONFIG = {
-  useMock: false,
+  useMock: mockEnabled,
   mockDelayMs: 500,
 };
 
@@ -324,8 +325,6 @@ const realUpdateDifficultyExp = (difficulty, expReward) => apiClient.put(`/api/v
 const realGetReport   = () => apiClient.get('/api/v1/admin/stats/report');
 const realGetAccuracy = () => apiClient.get('/api/v1/admin/stats/accuracy');
 
-const realGetNoticeSettings    = ()         => apiClient.get('/api/v1/admin/settings/notice');
-const realUpdateNoticeSettings = (settings) => apiClient.patch('/api/v1/admin/settings/notice', settings);
 
 // getLevelSettings / getDifficultySettings는 별도 GET이 없으므로 mock만 제공
 const realGetLevelSettings      = mockGetLevelSettings;

@@ -15,11 +15,12 @@
  *   ReviewSchedule = { scheduleId, conceptName, subjectName, quizCount, dueDate }
  *   Subscribe      = { endpoint, p256dh, auth }  (Web Push 구독 정보)
  */
+import { mockEnabled } from './config';
 import { apiClient } from './apiClient';
 
 // ── Configuration ──────────────────────────────────────────────────────────────
 export const REVIEW_CONFIG = {
-  useMock: false,
+  useMock: mockEnabled,
   mockDelayMs: 400,
 };
 

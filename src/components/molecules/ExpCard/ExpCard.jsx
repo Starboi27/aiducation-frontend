@@ -16,9 +16,6 @@ export const getRank = (exp) => RANKS.find(r => exp >= r.min && exp < r.max) || 
 const ExpCard = ({ exp = 0, totalExp = 0, level = 1, compact = false }) => {
   const rank = getRank(totalExp);
   const nextRank = RANKS[RANKS.indexOf(rank) + 1];
-  const progress = nextRank
-    ? ((totalExp - rank.min) / (rank.max - rank.min)) * 100
-    : 100;
 
   if (compact) {
     return (

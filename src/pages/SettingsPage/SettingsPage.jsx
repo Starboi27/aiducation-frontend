@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   User,
   Lock,
@@ -46,68 +46,52 @@ const SettingsPage = () => {
     rankingAlarm: false
   });
 
-  useEffect(() => {
-    console.log("SettingsPage mounted");
-    if (user) {
-      fetchSettings();
-    } else {
-      setIsLoading(false);
-    }
-  }, [user]);
-
-  const applySettings = (study, alarm) => {
-    const t = study.studyAlarmTime;
-    let timeStr = "20:00";
-    if (typeof t === 'string' && t.length >= 5) {
-      timeStr = t.substring(0, 5); // "HH:mm:ss" → "HH:mm"
-    } else if (t && t.hour != null && t.minute != null) {
-      timeStr = `${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')}`;
-    }
-    setStudySettings({ ...study, studyAlarmTime: timeStr });
-    setAlarmSettings(alarm);
-  };
-
-  const fetchSettings = async () => {
-    setIsLoading(true);
-    try {
-      const [study, alarm, alarmTime] = await Promise.all([
-        userService.getStudySettings(),
-        userService.getAlarmSettings(),
-        reviewService.getAlarmTime().catch(() => null),
-      ]);
-      // notifications/alarm-time이 있으면 해당 값을 studyAlarmTime 우선 적용
-      if (alarmTime?.studyAlarmTime) {
-        study.studyAlarmTime = alarmTime.studyAlarmTime;
-      }
-      applySettings(study, alarm);
-    } catch (err) {
-      console.error("Failed to fetch settings:", err);
-      showMsg('error', '설정을 불러오지 못했습니다. 로그인 상태를 확인해주세요.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const refetchSettings = async () => {
-    try {
-      const [study, alarm, alarmTime] = await Promise.all([
-        userService.getStudySettings(),
-        userService.getAlarmSettings(),
-        reviewService.getAlarmTime().catch(() => null),
-      ]);
-      if (alarmTime?.studyAlarmTime) {
-        study.studyAlarmTime = alarmTime.studyAlarmTime;
-      }
-      applySettings(study, alarm);
-    } catch (err) {
-      console.error("Silent refetch failed:", err);
-    }
-  };
-
-  const showMsg = (type, text) => {
+  const showMsg = useCallback((type, text) => {
     setMsg({ type, text });
     setTimeout(() => setMsg({ type: '', text: '' }), 3000);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+
+    const applySettings = (study, alarm) => {
+      const t = study.studyAlarmTime;
+      let timeStr = "20:00";
+      if (typeof t === 'string' && t.length >= 5) {
+        timeStr = t.substring(0, 5); // "HH:mm:ss" → "HH:mm"
+      } else if (t && t.hour != null && t.minute != null) {
+        timeStr = `${String(t.hour).padStart(2, '0')}:${String(t.minute).padStart(2, '0')}`;
+      }
+      setStudySettings({ ...study, studyAlarmTime: timeStr });
+      setAlarmSettings(alarm);
+    };
+
+    const fetchSettings = async () => {
+      setIsLoading(true);
+      try {
+        const [study, alarm, alarmTime] = await Promise.all([
+          userService.getStudySettings(),
+          userService.getAlarmSettings(),
+          reviewService.getAlarmTime().catch(() => null),
+        ]);
+        // notifications/alarm-time이 있으면 해당 값을 studyAlarmTime 우선 적용
+        if (alarmTime?.studyAlarmTime) {
+          study.studyAlarmTime = alarmTime.studyAlarmTime;
+        }
+        applySettings(study, alarm);
+      } catch (err) {
+        console.error("Failed to fetch settings:", err);
+        showMsg('error', '설정을 불러오지 못했습니다. 로그인 상태를 확인해주세요.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchSettings();
+  }, [user, showMsg]);
 
   // Handlers
   const handleProfileUpdate = async (e) => {

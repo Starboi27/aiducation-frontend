@@ -43,7 +43,7 @@
 
 ```bash
 # 의존성 설치
-npm install
+npm ci
 
 # 개발 서버 실행 (http://localhost:3000)
 npm start
@@ -74,7 +74,16 @@ src/
 
 | 변수 | 설명 |
 |------|------|
-| `REACT_APP_API_BASE_URL` | 백엔드 API 주소 |
+| `REACT_APP_USE_MOCK` | `true`로 빌드하면 백엔드 없이 샘플 데이터로 실행합니다. 기본값은 `false`입니다. |
+| `REACT_APP_API_URL` | 실제 백엔드의 HTTPS 주소입니다. |
+
+## Vercel 배포
+
+저장소 루트를 가져오고 **Create React App** 프리셋을 선택하세요. 빌드 명령은 `npm run build`, 출력 폴더는 `build`입니다. `vercel.json`이 하위 화면 URL의 직접 접근과 새로고침을 처리합니다.
+
+- 데모 배포에서는 Vercel 환경 변수에 `REACT_APP_USE_MOCK=true`를 넣고 다시 배포하세요. 로그인 화면의 **데모로 둘러보기**로 사용자 및 관리자 화면을 열 수 있습니다. 업로드와 AI 응답은 샘플로 시연합니다.
+- 실서비스 배포에서는 `REACT_APP_API_URL`을 지정하고 백엔드 CORS에 Vercel 출처를 허용하세요. 소셜 로그인을 쓰려면 백엔드와 OAuth 제공자에도 배포 콜백 주소를 등록하세요.
+- 로컬 데모는 `REACT_APP_USE_MOCK=true npm start`로 실행할 수 있습니다. Vercel 환경 변수는 빌드 시 적용됩니다.
 
 ## 최근 업데이트 (v0.4)
 

@@ -20,11 +20,12 @@
  *   File    = { fileId, fileName, size, createdAt }
  *   Concept = { conceptId, conceptName, description, quizCount }
  */
+import { mockEnabled } from './config';
 import { apiClient } from './apiClient';
 
 // ── Configuration ──────────────────────────────────────────────────────────────
 export const SUBJECT_CONFIG = {
-  useMock: false,
+  useMock: mockEnabled,
   mockDelayMs: 500,
 };
 
@@ -75,7 +76,10 @@ const MOCK_CONCEPTS = {
 // ─────────────────────────────────────────────────────────────────────────────
 async function mockGetSubjects() {
   await sleep(SUBJECT_CONFIG.mockDelayMs);
-  return [...MOCK_SUBJECTS];
+  return MOCK_SUBJECTS.map((subject) => ({
+    ...subject,
+    topics: MOCK_CONCEPTS[subject.subjectId] ?? [],
+  }));
 }
 
 async function mockCreateSubject(subjectName) {
@@ -169,11 +173,35 @@ async function realUploadFile(subjectId, file) {
 // ─────────────────────────────────────────────────────────────────────────────
 const isMockEnabled = () => SUBJECT_CONFIG.useMock;
 
+function toAppSubject(item, conceptData) {
+  const TOPIC_COLORS = [
+    '#6C5CE7', '#00cec9', '#fd79a8', '#fdcb6e',
+    '#00b894', '#e17055', '#0984e3', '#a29bfe',
+  ];
+
+  return {
+    id: String(item.subjectId),
+    name: item.subjectName,
+    fileCount: item.fileCount ?? 0,
+    conceptCount: item.conceptCount ?? 0,
+    createdAt: item.createdAt,
+    topics: conceptData.map((c, idx) => ({
+      id: String(c.conceptId ?? c.id),
+      name: c.conceptName ?? c.name ?? '',
+      description: c.description ?? '',
+      quizCount: c.quizCount ?? 0,
+      color: TOPIC_COLORS[idx % TOPIC_COLORS.length],
+      questions: [],
+    })),
+  };
+}
+
 export const subjectService = {
   /** 과목 목록 조회 → Subject[] */
   async getSubjects() {
     if (isMockEnabled()) {
-      return mockGetSubjects();
+      const subjects = await mockGetSubjects();
+      return subjects.map((subject) => toAppSubject(subject, subject.topics));
     }
     const data = await realGetSubjects();
     const list = data?.subjects ?? (Array.isArray(data) ? data : []);
@@ -188,26 +216,7 @@ export const subjectService = {
           console.error(`[subjectService] 과목 ${item.subjectId}의 개념 목록 조회 실패:`, e);
         }
 
-        const TOPIC_COLORS = [
-          '#6C5CE7', '#00cec9', '#fd79a8', '#fdcb6e',
-          '#00b894', '#e17055', '#0984e3', '#a29bfe',
-        ];
-
-        return {
-          id: String(item.subjectId),
-          name: item.subjectName,
-          fileCount: item.fileCount ?? 0,
-          conceptCount: item.conceptCount ?? 0,
-          createdAt: item.createdAt,
-          topics: conceptData.map((c, idx) => ({
-            id: String(c.conceptId ?? c.id),
-            name: c.conceptName ?? c.name ?? '',
-            description: c.description ?? '',
-            quizCount: c.quizCount ?? 0,
-            color: TOPIC_COLORS[idx % TOPIC_COLORS.length],
-            questions: [],
-          })),
-        };
+        return toAppSubject(item, conceptData);
       })
     );
     return enriched;

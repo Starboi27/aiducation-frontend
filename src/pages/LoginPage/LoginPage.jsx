@@ -47,7 +47,6 @@ const LoginPage = () => {
   // 이메일 찾기: 'input'(이름 입력) | 'list'(이메일 선택) | 'complete'(완료)
   const [findEmailStep, setFindEmailStep] = useState("input");
   const [foundEmails, setFoundEmails] = useState([]);
-  const [selectedEmail, setSelectedEmail] = useState("");
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -181,29 +180,25 @@ const LoginPage = () => {
     }
   };
 
-  // 소셜 로그인 핸들러
-  const handleSocialLogin = async (provider) => {
+  const handleDemoLogin = async () => {
     setError("");
-
-    if (AUTH_CONFIG.useMock) {
-      // Mock 모드: Promise 반환 → 즉시 로그인 처리
-      try {
-        setLoading(true);
-        const result = await authService.socialLogin(provider);
-        tokenStorage.set(result.token);
-        setUser(result.user);
-        navigate("/");
-      } catch (err) {
-        setError(
-          err.message || "소셜 계정 연동에 실패했습니다. 다시 시도해주세요.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      setLoading(true);
-      authService.socialLogin(provider);
+    setLoading(true);
+    try {
+      const result = await authService.demoLogin();
+      tokenStorage.set(result.token);
+      setUser(result.user);
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const handleSocialLogin = (provider) => {
+    setError("");
+    setLoading(true);
+    authService.socialLogin(provider);
   };
 
   const switchMode = () => {
@@ -227,7 +222,6 @@ const LoginPage = () => {
     setSuccessMsg("");
     setFindEmailStep("input");
     setFoundEmails([]);
-    setSelectedEmail("");
     setForm({
       name: "",
       userId: "",
@@ -244,7 +238,6 @@ const LoginPage = () => {
     setFindPasswordStep("email");
     setFindEmailStep("input");
     setFoundEmails([]);
-    setSelectedEmail("");
     setError("");
     setSuccessMsg("");
     setForm({
@@ -263,7 +256,6 @@ const LoginPage = () => {
     setLoading(true);
     try {
       const result = await authService.sendFindId(email);
-      setSelectedEmail(email);
       setSuccessMsg(result?.message ?? "이메일 정보가 확인되었습니다.");
       setFindEmailStep("complete");
     } catch (err) {
@@ -581,7 +573,7 @@ const LoginPage = () => {
           )}
 
           {/* Mock 힌트 (개발용) */}
-          {mode === "login" && (
+          {AUTH_CONFIG.useMock && mode === "login" && (
             <div className="login-page__hint">
               <Sparkles size={12} />
               테스트 계정: test@test.com / 1234
@@ -683,7 +675,20 @@ const LoginPage = () => {
         )}
 
         {/* ── 소셜 로그인 구분선 (로그인/회원가입만) ── */}
-        {(mode === "login" || mode === "signup") && (
+        {AUTH_CONFIG.useMock && mode === "login" && (
+          <div className="login-page__social">
+            <button
+              type="button"
+              className="login-page__social-btn btn-google"
+              onClick={handleDemoLogin}
+              disabled={loading}
+            >
+              <Sparkles size={18} />
+              데모로 둘러보기
+            </button>
+          </div>
+        )}
+        {!AUTH_CONFIG.useMock && (mode === "login" || mode === "signup") && (
           <>
             <div className="login-page__divider">
               <span>또는 3초 만에 시작하기</span>

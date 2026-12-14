@@ -13,7 +13,6 @@ const Dashboard = () => {
   const { user, notifications, wrongAnswers } = useApp();
   const [dashboardData, setDashboardData] = useState(null);
   const [incorrectData, setIncorrectData] = useState(null);
-  const [reviewsTotalCount, setReviewsTotalCount] = useState(0);
   const [todayReviews, setTodayReviews] = useState([]);
   const [isReviewsExpanded, setIsReviewsExpanded] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,17 +32,13 @@ const Dashboard = () => {
         if (reviewsRes) {
           if (Array.isArray(reviewsRes.reviews)) {
             setTodayReviews(reviewsRes.reviews);
-            setReviewsTotalCount(reviewsRes.totalCount ?? 0);
           } else if (Array.isArray(reviewsRes)) {
             setTodayReviews(reviewsRes);
-            setReviewsTotalCount(reviewsRes.length);
           } else {
             setTodayReviews([]);
-            setReviewsTotalCount(0);
           }
         } else {
           setTodayReviews([]);
-          setReviewsTotalCount(0);
         }
       } catch (error) {
         console.error('대시보드 데이터를 불러오는데 실패했습니다:', error);
@@ -71,12 +66,6 @@ const Dashboard = () => {
       </div>
     );
   }
-
-  // API 데이터 매핑 (없을 경우 폴백)
-  const toPercent = (val) => {
-    if (val === undefined || val === null) return 0;
-    return val <= 1 ? Math.round(val * 100) : Math.round(val);
-  };
 
   // 0~100 범위의 유효한 비율인지 검증 (카운트 값이 잘못 들어오는 경우 방어)
   const toRatePercent = (val, fallback = 0) => {

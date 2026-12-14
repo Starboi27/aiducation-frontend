@@ -76,7 +76,7 @@ const SubjectManager = ({ subjects, onAddSubject, onDeleteSubject,
   // URL 해시 확인해서 수동 추가 폼 열기 (하위 호환)
   React.useEffect(() => {
     if (location.hash === '#manual') {
-      setShowManualForm(true);
+      setShowManualFormLocal(true);
     }
   }, [location.hash]);
 

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Upload, File, X, CheckCircle, AlertCircle, Brain } from 'lucide-react';
 import { Button, Badge, ProgressBar } from '../../atoms';
 import { useApp } from '../../../context/AppContext';
@@ -9,10 +9,6 @@ import './FileUploader.css';
 
 const SUPPORTED_TYPES = ['.pdf', '.txt', '.docx', '.md', '.pptx'];
 const MAX_SIZE_MB = 20;
-const TOPIC_COLORS = [
-  '#6C5CE7', '#00cec9', '#fd79a8', '#fdcb6e',
-  '#00b894', '#e17055', '#0984e3', '#a29bfe',
-];
 
 const FileUploader = ({ onAnalysisComplete, presetSubjectId = null, presetSubjectName = null, preloadedFile = null, onComplete = null }) => {
   const [dragOver, setDragOver] = useState(false);
@@ -49,11 +45,11 @@ const FileUploader = ({ onAnalysisComplete, presetSubjectId = null, presetSubjec
     if (valid.length) setFiles(prev => [...prev, ...valid]);
   };
 
-  const onDrop = useCallback((e) => {
+  const onDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
     processFiles(e.dataTransfer.files);
-  }, []);
+  };
 
   const onDragOver = (e) => { e.preventDefault(); setDragOver(true); };
   const onDragLeave = () => setDragOver(false);

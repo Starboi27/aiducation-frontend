@@ -1,5 +1,5 @@
 import React from "react";
-import { Trophy, Medal, TrendingUp, Zap } from "lucide-react";
+import { Trophy, Medal, Zap } from "lucide-react";
 import { Avatar, Badge, ProgressBar } from "../../atoms";
 import { getRank } from "../../molecules/ExpCard/ExpCard";
 import "./RankingTable.css";
