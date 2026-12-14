@@ -457,12 +457,6 @@ const LoginPage = () => {
               <p className="login-page__field-hint">
                 {form.email}로 발송된 6자리 코드를 입력해주세요.
               </p>
-              {AUTH_CONFIG.useMockReset && (
-                <div className="login-page__hint">
-                  <Sparkles size={12} />
-                  테스트 코드: ab1234
-                </div>
-              )}
             </div>
           )}
 
@@ -572,14 +566,6 @@ const LoginPage = () => {
             </div>
           )}
 
-          {/* Mock 힌트 (개발용) */}
-          {AUTH_CONFIG.useMock && mode === "login" && (
-            <div className="login-page__hint">
-              <Sparkles size={12} />
-              테스트 계정: test@test.com / 1234
-            </div>
-          )}
-
           {/* [이메일 찾기 - list] 이메일 선택 화면 */}
           {mode === "findEmail" && findEmailStep === "list" && (
             <div className="login-page__email-result animate-fade-in">
@@ -684,7 +670,7 @@ const LoginPage = () => {
               disabled={loading}
             >
               <Sparkles size={18} />
-              데모로 둘러보기
+              데모 로그인
             </button>
           </div>
         )}
