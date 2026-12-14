@@ -83,10 +83,12 @@ export const AppProvider = ({ children }) => {
   const [wrongAnswers, setWrongAnswers] = useState([]);
   const [isWrongAnswersLoading, setIsWrongAnswersLoading] = useState(false);
 
+  const signedInUserId = user ? user.id ?? "" : null;
+
   useEffect(() => {
     if (isInitializing) return;
 
-    if (user) {
+    if (signedInUserId !== null) {
       setIsWrongAnswersLoading(true);
       aiService.getIncorrects()
         .then((list) => setWrongAnswers(list))
@@ -150,7 +152,7 @@ export const AppProvider = ({ children }) => {
       setSubjects([]);
       setNotifications([]);
     }
-  }, [user?.id, isInitializing]);
+  }, [signedInUserId, isInitializing]);
 
   // ── Subjects (과목) 상태 ──────────────────────────────────────
   // subject: { id, name, source: 'manual'|'auto', createdAt, topics: [{id, name, quizCount, color}] }

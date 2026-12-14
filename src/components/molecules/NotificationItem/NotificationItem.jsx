@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellOff, Clock } from 'lucide-react';
+import { Bell, Clock } from 'lucide-react';
 import './NotificationItem.css';
 
 const NotificationItem = ({ type = 'info', title, message, time, read = false, onRead }) => {

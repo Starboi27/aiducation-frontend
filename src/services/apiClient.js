@@ -11,7 +11,7 @@
 
 // 개발: proxy(package.json)가 /api/* 요청을 localhost:8080으로 중계 → 상대 경로 사용
 // 프로덕션: REACT_APP_API_URL에 실제 도메인 설정 (예: https://api.aiducation.com)
-const BASE_URL = process.env.REACT_APP_API_URL ?? 'http://bbasung.iptime.org:8080';
+import { apiBaseUrl as BASE_URL, mockEnabled } from './config';
 const TOKEN_KEY = 'accessToken';
 const REFRESH_TOKEN_KEY = 'refresh_token';
 
@@ -83,6 +83,7 @@ function clearAuthAndRedirect() {
 }
 
 async function request(method, path, options = {}) {
+  if (mockEnabled) throw new Error('데모 모드에서는 실제 서버에 연결하지 않습니다.');
   const { body, isFormData = false, _retryCount = 0, silent401 = false } = options;
 
   const headers = {};

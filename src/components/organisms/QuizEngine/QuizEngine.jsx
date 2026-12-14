@@ -52,7 +52,7 @@ const latestResults = useRef([]);
   const isLastRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
 
-  const { addExp, addWrongAnswer, wrongAnswers, updateWrongAnswerCorrectIndex } = useApp();
+  const { addExp, wrongAnswers, updateWrongAnswerCorrectIndex } = useApp();
 
   const current = questions[currentIdx];
   const isLast = currentIdx === questions.length - 1;
@@ -194,6 +194,7 @@ const latestResults = useRef([]);
       timeUsed: isTimeout ? 30 : 30 - timeLeft,
       selectedAnswer: selected !== null ? selected : -1,
       correct: correct,
+      expGained,
       _preSubmitted: preSubmittedIds.current.has(String(current.id)),
       _preSubmittedExp: preSubmittedIds.current.get(String(current.id)) ?? 0,
     };

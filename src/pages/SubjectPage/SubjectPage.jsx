@@ -18,7 +18,6 @@ const SubjectPage = () => {
   const [showManualForm, setShowManualForm] = useState(false);
 
   const handleDeleteSubject = async (id) => {
-    const subject = subjects.find(s => String(s.id) === String(id));
     deleteSubject(id); // 낙관적 UI 업데이트
     if (!isNaN(Number(id))) {
       try {

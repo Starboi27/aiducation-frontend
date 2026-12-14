@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { RankingTable } from "../../components/organisms";
 import { useApp } from "../../context/AppContext";
-import { Card } from "../../components/molecules";
 import { Loader2 } from "lucide-react";
 import { userService } from "../../services/userService";
 import "./RankingPage.css";

@@ -4,6 +4,7 @@ import { QuizEngine } from '../../components/organisms';
 import { Button } from '../../components/atoms';
 import { useApp } from '../../context/AppContext';
 import { aiService } from '../../services/aiService';
+import { mockEnabled } from '../../services/config';
 import { CheckCircle, Zap, BookOpen, ChevronLeft, Loader2 } from 'lucide-react';
 import './QuizPage.css';
 
@@ -45,8 +46,6 @@ const QuizPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [finalExp, setFinalExp] = useState(0);
-  // 퀴즈 생성 직후 incorrects에서 quizId→correctAnswer 맵 구성
-  const [incorrectsMap, setIncorrectsMap] = useState({});
 
   // subject / topic 정보 조회
   const subject = subjectId ? getSubjectById(subjectId) : null;
@@ -182,6 +181,15 @@ const QuizPage = () => {
   const handleComplete = useCallback(async (res) => {
     setSubmitting(true);
     // 실시간 단건 제출로 이미 채점된 문항은 중복 제출 제외
+    if (mockEnabled) {
+      submitQuizResult?.(res.filter((result) => result.correct).length, res.length);
+      setResults(res);
+      setFinalExp(res.reduce((sum, result) => sum + result.expGained, 0));
+      setSubmitting(false);
+      setComplete(true);
+      return;
+    }
+
     const answers = res
       .filter(r => !r._preSubmitted)
       .map(r => ({ quizId: r.questionId, answer: r.selectedAnswer ?? -1 }));
@@ -283,7 +291,7 @@ const QuizPage = () => {
     setFinalExp(totalExp);
     setSubmitting(false);
     setComplete(true);
-  }, [submitQuizResult, updateWrongAnswerCorrectIndex]);
+  }, [submitQuizResult, updateWrongAnswerCorrectIndex, addNotification, addWrongAnswer, questions, setUser]);
 
   if (submitting) {
     return (
@@ -366,7 +374,6 @@ const QuizPage = () => {
           questions={questions} 
           quizId={subjectId && topicId ? `${subjectId}_${topicId}` : 'fallback_quiz'} 
           onComplete={handleComplete}
-          incorrectsMap={incorrectsMap}
         />
       ) : (
         <div className="quiz-page__error">

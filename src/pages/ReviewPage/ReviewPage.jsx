@@ -243,11 +243,10 @@ const TOPIC_COLORS = [
 ];
 
 const ReviewPage = () => {
-  const { masterWrongAnswer, wrongAnswers: localWrongAnswers, deleteSubject } = useApp();
+  const { wrongAnswers: localWrongAnswers, deleteSubject } = useApp();
 
   // 서버에서 가져온 오답 목록
   const [serverAnswers, setServerAnswers] = useState(null); // null = 로딩 중
-  const [fetchError,    setFetchError]    = useState(null);
 
   // 마운트 시점의 로컬 오답(AI 해설 포함) 스냅샷 — 서버 데이터 병합에 사용
   const localSnapshotRef = useRef(localWrongAnswers);
@@ -284,7 +283,6 @@ const ReviewPage = () => {
       })
       .catch((err) => {
         console.error('[ReviewPage] 오답 조회 실패:', err);
-        setFetchError(err.message);
         setServerAnswers([]);
       });
   }, []);

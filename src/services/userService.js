@@ -15,11 +15,12 @@
  *   RankingEntry = { rank, userId, name, level, totalExp }
  *   IncorrectItem = { quizId, question, myAnswer, correctAnswer, explanation, conceptName }
  */
+import { mockEnabled } from './config';
 import { apiClient } from './apiClient';
 
 // ── Configuration ──────────────────────────────────────────────────────────────
 export const USER_CONFIG = {
-  useMock: false,
+  useMock: mockEnabled,
   mockDelayMs: 500,
 };
 
